@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MeditAI Circle – Scientific Meditation Research</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Serif:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-2: #eef1f6;
+    --border: #d0d8e4;
+    --border-light: #e4eaf2;
+    --text: #0f1a2e;
+    --text-2: #3d5070;
+    --text-3: #6b80a0;
+    --accent: #0057b8;
+    --accent-2: #0098a6;
+    --accent-light: #e8f0fc;
+    --red: #c0392b;
+    --green: #0a7c5c;
+    --gold: #7a6020;
+    --gold-bg: #fdf6e3;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.6;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CURSOR — fast */
+  .cursor {
+    width: 7px; height: 7px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%);
+  }
+  .cursor-ring {
+    width: 28px; height: 28px;
+    border: 1.5px solid rgba(0,87,184,0.45);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: width 0.2s, height 0.2s, border-color 0.2s;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+    background: rgba(244,246,249,0.94);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 3rem;
+    height: 60px;
+  }
+
+  .nav-logo {
+    display: flex; align-items: center; gap: 0.75rem;
+    text-decoration: none;
+  }
+  .nav-logo-mark {
+    width: 30px; height: 30px;
+    background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+  }
+  .nav-logo-text {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85rem; font-weight: 500;
+    color: var(--text); letter-spacing: 0.02em;
+  }
+  .nav-logo-text span { color: var(--accent); }
+
+  .nav-links {
+    display: flex; gap: 2rem; list-style: none;
+  }
+  .nav-links a {
+    font-size: 0.78rem; font-weight: 400;
+    color: var(--text-2); text-decoration: none;
+    letter-spacing: 0.01em;
+    transition: color 0.2s;
+    padding-bottom: 2px;
+    border-bottom: 1.5px solid transparent;
+  }
+  .nav-links a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .nav-cta {
+    background: var(--accent);
+    border: none; color: white;
+    padding: 0.45rem 1.2rem;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 0.78rem; font-weight: 500;
+    cursor: pointer; transition: background 0.2s;
+    text-decoration: none; display: inline-block;
+  }
+  .nav-cta:hover { background: #0046a0; }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: grid; grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 6rem 3rem 4rem;
+    gap: 4rem;
+    max-width: 1300px; margin: 0 auto;
+  }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: var(--accent-light);
+    border: 1px solid rgba(0,87,184,0.2);
+    padding: 0.3rem 0.8rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem; color: var(--accent);
+    letter-spacing: 0.05em; text-transform: uppercase;
+    margin-bottom: 2rem;
+  }
+  .badge-dot {
+    width: 6px; height: 6px; background: var(--accent);
+    border-radius: 50%; animation: blink 2s ease-in-out infinite;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; } 50% { opacity: 0.3; }
+  }
+
+  .hero-title {
+    font-family: 'IBM Plex Serif', serif;
+    font-size: clamp(2.2rem, 3.5vw, 3.4rem);
+    font-weight: 300; line-height: 1.2;
+    color: var(--text); letter-spacing: -0.01em;
+  }
+  .hero-title strong { font-weight: 400; }
+  .hero-title em { font-style: italic; color: var(--accent); }
+
+  .hero-desc {
+    margin-top: 1.5rem;
+    font-size: 0.92rem; line-height: 1.85;
+    color: var(--text-2); max-width: 480px;
+  }
+
+  .hero-actions {
+    margin-top: 2.5rem;
+    display: flex; gap: 1rem; align-items: center;
+  }
+
+  .btn-primary {
+    background: var(--accent); color: white;
+    border: 1.5px solid var(--accent);
+    padding: 0.7rem 1.8rem;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 0.82rem; font-weight: 500;
+    cursor: pointer; transition: background 0.2s;
+    text-decoration: none; display: inline-block;
+  }
+  .btn-primary:hover { background: #0046a0; border-color: #0046a0; }
+
+  .btn-outline {
+    background: transparent; color: var(--accent);
+    border: 1.5px solid var(--border);
+    padding: 0.7rem 1.8rem;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 0.82rem; font-weight: 400;
+    cursor: pointer; transition: border-color 0.2s;
+    text-decoration: none; display: inline-block;
+  }
+  .btn-outline:hover { border-color: var(--accent); }
+
+  /* Hero panel */
+  .hero-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 1.5rem;
+  }
+
+  .panel-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1.2rem; padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border-light);
+  }
+  .panel-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem; color: var(--text-3);
+    text-transform: uppercase; letter-spacing: 0.1em;
+  }
+  .panel-live {
+    display: flex; align-items: center; gap: 0.4rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem; color: var(--green);
+  }
+  .live-dot {
+    width: 6px; height: 6px; background: var(--green);
+    border-radius: 50%; animation: blink 1.5s ease-in-out infinite;
+  }
+
+  .eeg-rows { display: flex; flex-direction: column; gap: 0.7rem; }
+  .eeg-row {
+    display: flex; align-items: center; gap: 0.8rem;
+  }
+  .eeg-lbl {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.62rem; color: var(--text-3);
+    width: 32px; text-align: right; flex-shrink: 0;
+  }
+  .eeg-track {
+    flex: 1; height: 34px; overflow: hidden;
+  }
+  .eeg-track svg {
+    width: 200%; height: 100%;
+    animation: slideL 5s linear infinite;
+  }
+  @keyframes slideL { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  .eeg-hz {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.62rem; color: var(--text-3); width: 36px; flex-shrink: 0;
+  }
+
+  .hero-metrics {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--border-light);
+    margin-top: 1.2rem; padding-top: 1.2rem;
+    gap: 1px; background: var(--border-light);
+  }
+  .hm-item { background: var(--surface); text-align: center; padding: 0.6rem 0.3rem; }
+  .hm-val {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 1.25rem; font-weight: 500; color: var(--accent);
+  }
+  .hm-label {
+    font-size: 0.62rem; color: var(--text-3); margin-top: 0.15rem;
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+
+  /* STATS */
+  .stats-strip {
+    background: var(--text);
+    display: flex; justify-content: center;
+  }
+  .stat-item {
+    padding: 1.4rem 3rem;
+    border-right: 1px solid rgba(255,255,255,0.07);
+    text-align: center;
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 1.7rem; color: white;
+  }
+  .stat-num sup { font-size: 0.9rem; color: var(--accent-2); }
+  .stat-lbl {
+    font-size: 0.68rem; color: rgba(255,255,255,0.38);
+    text-transform: uppercase; letter-spacing: 0.1em; margin-top: 0.15rem;
+  }
+
+  /* SECTIONS */
+  .sec { padding: 5rem 3rem; }
+  .sec-inner { max-width: 1300px; margin: 0 auto; }
+
+  .eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.67rem; color: var(--accent);
+    text-transform: uppercase; letter-spacing: 0.15em;
+    margin-bottom: 0.8rem;
+    display: flex; align-items: center; gap: 0.6rem;
+  }
+  .eyebrow::before { content: ''; display: block; width: 18px; height: 1.5px; background: var(--accent); }
+
+  .sec-title {
+    font-family: 'IBM Plex Serif', serif;
+    font-size: clamp(1.8rem, 2.8vw, 2.6rem);
+    font-weight: 300; line-height: 1.25; color: var(--text);
+  }
+  .sec-title em { font-style: italic; color: var(--accent); }
+
+  /* ABOUT */
+  #about { background: var(--surface); }
+  .about-grid {
+    display: grid; grid-template-columns: 1fr 1.1fr;
+    gap: 5rem; align-items: start; margin-top: 0;
+  }
+  .about-body {
+    font-size: 0.9rem; line-height: 1.85; color: var(--text-2); margin-top: 1.5rem;
+  }
+  .callout {
+    margin-top: 1.8rem;
+    background: var(--gold-bg); border-left: 3px solid #b8860b;
+    padding: 1rem 1.4rem;
+    font-family: 'IBM Plex Serif', serif;
+    font-size: 0.93rem; font-style: italic;
+    color: var(--gold); line-height: 1.65;
+  }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 1.8rem; }
+  .chip {
+    background: var(--accent-light);
+    border: 1px solid rgba(0,87,184,0.18);
+    color: var(--accent);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.67rem; padding: 0.28rem 0.75rem;
+    letter-spacing: 0.04em;
+  }
+
+  /* Bio panel */
+  .bio-panel { background: var(--bg); border: 1px solid var(--border); }
+  .bio-head {
+    background: var(--text); padding: 0.7rem 1.1rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .bio-head span {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem; color: rgba(255,255,255,0.55);
+  }
+  .dots { display: flex; gap: 0.35rem; margin-right: 0.7rem; }
+  .d { width: 9px; height: 9px; border-radius: 50%; }
+  .dr { background: #ff5f57; } .dy { background: #febc2e; } .dg { background: #28c840; }
+
+  .bio-body { padding: 1.3rem; }
+  .bio-row {
+    display: flex; align-items: center;
+    padding: 0.7rem 0; border-bottom: 1px solid var(--border-light);
+    font-size: 0.8rem; gap: 0.8rem;
+  }
+  .bio-row:last-child { border-bottom: none; }
+  .bio-key { font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; color: var(--text-3); flex-shrink: 0; min-width: 130px; }
+  .bio-bar { flex: 1; height: 3px; background: var(--border-light); }
+  .bio-fill { height: 100%; background: var(--accent); }
+  .bio-fill.g { background: var(--green); }
+  .bio-fill.c { background: var(--accent-2); }
+  .bio-val { font-weight: 500; color: var(--text); flex-shrink: 0; font-size: 0.78rem; }
+  .bio-val.good { color: var(--green); }
+  .bio-val.ac { color: var(--accent); }
+  .bio-state { color: var(--green); font-weight: 500; font-size: 0.78rem; }
+
+  /* PROJECTS */
+  #projects { background: var(--bg); }
+  .proj-table {
+    margin-top: 2.5rem; border: 1px solid var(--border); overflow: hidden;
+  }
+  .t-head {
+    display: grid; grid-template-columns: 56px 1.4fr 2fr 1fr;
+    background: var(--text); padding: 0.7rem 1.4rem; gap: 1rem;
+  }
+  .th { font-family: 'IBM Plex Mono', monospace; font-size: 0.63rem; color: rgba(255,255,255,0.45); text-transform: uppercase; letter-spacing: 0.1em; }
+  .proj-row {
+    display: grid; grid-template-columns: 56px 1.4fr 2fr 1fr;
+    padding: 1.3rem 1.4rem; gap: 1rem; align-items: start;
+    background: var(--surface); border-bottom: 1px solid var(--border-light);
+    transition: background 0.18s;
+  }
+  .proj-row:last-child { border-bottom: none; }
+  .proj-row:hover { background: var(--accent-light); }
+  .pr-id { font-family: 'IBM Plex Mono', monospace; font-size: 0.68rem; color: var(--text-3); }
+  .pr-name { font-family: 'IBM Plex Serif', serif; font-size: 0.98rem; color: var(--text); margin-bottom: 0.4rem; }
+  .pr-tags { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+  .pt { background: var(--surface-2); border: 1px solid var(--border); color: var(--text-3); font-family: 'IBM Plex Mono', monospace; font-size: 0.58rem; padding: 0.12rem 0.45rem; letter-spacing: 0.04em; }
+  .pr-desc { font-size: 0.8rem; color: var(--text-2); line-height: 1.7; }
+  .pr-status { font-family: 'IBM Plex Mono', monospace; font-size: 0.66rem; display: flex; align-items: center; gap: 0.35rem; }
+  .pr-status.on { color: var(--green); } .pr-status.on::before { content: '●'; font-size: 0.45rem; }
+  .pr-status.dev { color: var(--accent); } .pr-status.dev::before { content: '◐'; font-size: 0.5rem; }
+
+  /* FIELDS */
+  #fields { background: var(--surface); }
+  .fields-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    gap: 1px; background: var(--border); border: 1px solid var(--border); margin-top: 2.5rem;
+  }
+  .field-card { background: var(--surface); padding: 1.8rem 1.4rem; transition: background 0.18s; }
+  .field-card:hover { background: var(--accent-light); }
+  .f-icon {
+    width: 38px; height: 38px; background: var(--accent-light);
+    border: 1px solid rgba(0,87,184,0.15);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; margin-bottom: 1.1rem;
+  }
+  .f-name { font-family: 'IBM Plex Serif', serif; font-size: 0.92rem; color: var(--text); line-height: 1.4; margin-bottom: 0.5rem; }
+  .f-desc { font-size: 0.73rem; color: var(--text-3); line-height: 1.7; }
+
+  /* RESEARCH */
+  #research { background: var(--bg); }
+  .res-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 2rem; margin-top: 2.5rem;
+  }
+  .res-panel { background: var(--surface); border: 1px solid var(--border); }
+  .rp-h {
+    padding: 0.9rem 1.3rem; border-bottom: 1px solid var(--border-light);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .rp-t { font-family: 'IBM Plex Mono', monospace; font-size: 0.68rem; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.1em; }
+  .rp-badge { font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; color: var(--green); background: rgba(10,124,92,0.08); border: 1px solid rgba(10,124,92,0.2); padding: 0.12rem 0.45rem; }
+  .rp-b { padding: 1.3rem; }
+  .prog { margin-bottom: 1.1rem; }
+  .prog:last-child { margin-bottom: 0; }
+  .prog-head { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--text-2); margin-bottom: 0.35rem; }
+  .prog-pct { font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; color: var(--accent); }
+  .prog-bar { height: 3px; background: var(--border-light); }
+  .prog-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+
+  .wave-panel { grid-column: span 2; }
+  .live-eeg { height: 76px; background: var(--text); overflow: hidden; }
+  .live-eeg canvas { width: 100%; height: 100%; display: block; }
+  .metrics-row {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 1px; background: var(--border-light);
+  }
+  .m-box { background: var(--surface); padding: 1.1rem; text-align: center; }
+  .m-val { font-family: 'IBM Plex Mono', monospace; font-size: 1.5rem; color: var(--accent); }
+  .m-unit { font-size: 0.8rem; color: var(--text-3); }
+  .m-lbl { font-size: 0.62rem; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.07em; margin-top: 0.25rem; }
+
+  /* JOIN */
+  #join { background: var(--surface); }
+  .join-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 4rem; align-items: start; }
+  .join-paths { margin-top: 2rem; display: flex; flex-direction: column; gap: 1px; background: var(--border); border: 1px solid var(--border); }
+  .join-path { background: var(--surface); padding: 1.2rem 1.4rem; display: flex; gap: 1rem; align-items: flex-start; transition: background 0.18s; }
+  .join-path:hover { background: var(--accent-light); }
+  .jp-icon { width: 34px; height: 34px; flex-shrink: 0; background: var(--accent-light); border: 1px solid rgba(0,87,184,0.15); display: flex; align-items: center; justify-content: center; font-size: 0.95rem; }
+  .jp-name { font-size: 0.88rem; font-weight: 500; color: var(--text); margin-bottom: 0.25rem; }
+  .jp-desc { font-size: 0.76rem; color: var(--text-3); line-height: 1.6; }
+
+  .form-panel { background: var(--bg); border: 1px solid var(--border); padding: 1.8rem; }
+  .f-label { font-family: 'IBM Plex Mono', monospace; font-size: 0.66rem; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.35rem; display: block; }
+  .f-input { width: 100%; padding: 0.6rem 0.85rem; background: var(--surface); border: 1px solid var(--border); color: var(--text); font-family: 'IBM Plex Sans', sans-serif; font-size: 0.83rem; outline: none; transition: border-color 0.2s; margin-bottom: 0.9rem; }
+  .f-input:focus { border-color: var(--accent); }
+  .f-input::placeholder { color: var(--text-3); }
+  select.f-input { appearance: none; cursor: pointer; }
+  .f-submit { width: 100%; background: var(--accent); color: white; border: none; padding: 0.78rem; font-family: 'IBM Plex Sans', sans-serif; font-size: 0.83rem; font-weight: 500; cursor: pointer; transition: background 0.2s; }
+  .f-submit:hover { background: #0046a0; }
+  .f-note { font-size: 0.66rem; color: var(--text-3); margin-top: 0.75rem; text-align: center; line-height: 1.5; }
+
+  /* FOOTER */
+  footer { background: var(--text); padding: 3rem; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2rem; }
+  .foot-logo { font-family: 'IBM Plex Mono', monospace; font-size: 0.88rem; font-weight: 500; color: white; }
+  .foot-logo span { color: var(--accent-2); }
+  .foot-tag { font-size: 0.73rem; color: rgba(255,255,255,0.32); margin-top: 0.45rem; line-height: 1.65; }
+  .foot-col-h { font-family: 'IBM Plex Mono', monospace; font-size: 0.63rem; color: rgba(255,255,255,0.32); text-transform: uppercase; letter-spacing: 0.14em; margin-bottom: 0.9rem; }
+  .foot-links { list-style: none; display: flex; flex-direction: column; gap: 0.45rem; }
+  .foot-links a { font-size: 0.76rem; color: rgba(255,255,255,0.52); text-decoration: none; transition: color 0.2s; }
+  .foot-links a:hover { color: var(--accent-2); }
+  .foot-bottom { background: rgba(0,0,0,0.28); padding: 0.9rem 3rem; display: flex; justify-content: space-between; font-size: 0.65rem; color: rgba(255,255,255,0.2); font-family: 'IBM Plex Mono', monospace; }
+
+  hr { border: none; border-top: 1px solid var(--border); }
+
+  /* Reveal */
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.55s ease, transform 0.55s ease; }
+  .revealed { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="ring"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="nav-logo-mark">🧠</div>
+    <span class="nav-logo-text">Medit<span>AI</span> Circle</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#fields">Disciplines</a></li>
+    <li><a href="#research">Analytics</a></li>
+    <li><a href="#join">Membership</a></li>
+  </ul>
+  <a href="#join" class="nav-cta">Apply for Membership</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="reveal">
+    <div class="hero-badge"><div class="badge-dot"></div>Active Research Program · Est. 2024</div>
+    <h1 class="hero-title">
+      <strong>Neuroscience</strong> &amp; AI<br>
+      Meets <em>Mindfulness</em> Science
+    </h1>
+    <p class="hero-desc">A rigorous scientific community exploring how meditative techniques enhance cognitive performance, emotional resilience, and physiological well-being — validated by clinical research and AI-driven biometric analysis.</p>
+    <div class="hero-actions">
+      <a href="#projects" class="btn-primary">View Research Projects</a>
+      <a href="#join" class="btn-outline">Join the Program</a>
+    </div>
+  </div>
+
+  <div class="hero-panel reveal" style="transition-delay:0.12s">
+    <div class="panel-head">
+      <div class="panel-title">EEG Monitor · Session Live</div>
+      <div class="panel-live"><div class="live-dot"></div>Recording</div>
+    </div>
+    <div class="eeg-rows" id="eegRows"></div>
+    <div class="hero-metrics">
+      <div class="hm-item"><div class="hm-val">8.4 Hz</div><div class="hm-label">Alpha Peak</div></div>
+      <div class="hm-item"><div class="hm-val">72 BPM</div><div class="hm-label">Heart Rate</div></div>
+      <div class="hm-item"><div class="hm-val">↓ 28%</div><div class="hm-label">Cortisol</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-strip reveal">
+  <div class="stat-item"><div class="stat-num">5<sup> proj</sup></div><div class="stat-lbl">Active Research</div></div>
+  <div class="stat-item"><div class="stat-num">3+<sup> labs</sup></div><div class="stat-lbl">Partner Institutions</div></div>
+  <div class="stat-item"><div class="stat-num">5<sup> fields</sup></div><div class="stat-lbl">Disciplines</div></div>
+  <div class="stat-item"><div class="stat-num">∞</div><div class="stat-lbl">Curiosity</div></div>
+</div>
+
+<!-- ABOUT -->
+<section id="about" class="sec" style="background:var(--surface)">
+  <div class="sec-inner">
+    <div class="about-grid">
+      <div class="reveal">
+        <div class="eyebrow">About the Program</div>
+        <h2 class="sec-title">Science-First<br><em>Mindfulness</em> Research</h2>
+        <p class="about-body">MeditAI Circle is a scientific community of students, researchers, and professionals united by rigorous inquiry into the neuroscience of mindfulness. We go beyond practice — we measure, analyze, and publish.</p>
+        <p class="about-body" style="margin-top:1rem;">Our interdisciplinary framework integrates AI-driven biometric feedback, validated clinical protocols, and computational neuroscience to produce reproducible, peer-reviewable insights into meditative cognition.</p>
+        <div class="callout">"We don't just meditate — we quantify the neurological, physiological, and psychological mechanisms that make it effective."</div>
+        <div class="chip-row">
+          <span class="chip">Neuroscience</span>
+          <span class="chip">AI / ML</span>
+          <span class="chip">Psychophysiology</span>
+          <span class="chip">Bioinformatics</span>
+          <span class="chip">Clinical Research</span>
+        </div>
+      </div>
+      <div class="reveal" style="transition-delay:0.1s">
+        <div class="bio-panel">
+          <div class="bio-head">
+            <div class="dots"><div class="d dr"></div><div class="d dy"></div><div class="d dg"></div></div>
+            <span>participant_biometrics.live</span>
+          </div>
+          <div class="bio-body">
+            <div class="bio-row"><span class="bio-key">session.state</span><span class="bio-state">DEEP_MEDITATION</span></div>
+            <div class="bio-row"><span class="bio-key">alpha_power</span><div class="bio-bar"><div class="bio-fill" style="width:78%"></div></div><span class="bio-val ac">78 μV²</span></div>
+            <div class="bio-row"><span class="bio-key">theta_band</span><div class="bio-bar"><div class="bio-fill" style="width:61%"></div></div><span class="bio-val ac">61 μV²</span></div>
+            <div class="bio-row"><span class="bio-key">hrv_rmssd</span><div class="bio-bar"><div class="bio-fill g" style="width:85%"></div></div><span class="bio-val good">85 ms</span></div>
+            <div class="bio-row"><span class="bio-key">cortisol_index</span><div class="bio-bar"><div class="bio-fill g" style="width:32%"></div></div><span class="bio-val good">↓ 32%</span></div>
+            <div class="bio-row"><span class="bio-key">gsr_conductance</span><div class="bio-bar"><div class="bio-fill c" style="width:45%"></div></div><span class="bio-val">2.1 μS</span></div>
+            <div class="bio-row"><span class="bio-key">focus_index</span><div class="bio-bar"><div class="bio-fill c" style="width:91%"></div></div><span class="bio-val ac">91 / 100</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr>
+
+<!-- PROJECTS -->
+<section id="projects" class="sec">
+  <div class="sec-inner">
+    <div class="reveal">
+      <div class="eyebrow">Research Projects</div>
+      <h2 class="sec-title">Current <em>Focus Areas</em></h2>
+    </div>
+    <div class="proj-table reveal" style="transition-delay:0.1s">
+      <div class="t-head">
+        <div class="th">ID</div><div class="th">Project</div><div class="th">Description</div><div class="th">Status</div>
+      </div>
+      <div class="proj-row">
+        <div class="pr-id">P-001</div>
+        <div><div class="pr-name">Neurofeedback Meditation</div><div class="pr-tags"><span class="pt">EEG</span><span class="pt">Brainwaves</span><span class="pt">AI</span></div></div>
+        <div class="pr-desc">AI-assisted tools tracking and enhancing brainwave activity in real time. Participants modulate neural states through closed-loop biofeedback, achieving deeper meditative states with measurable EEG outcomes across alpha, theta, and gamma bands.</div>
+        <div><span class="pr-status on">Active Enrollment</span></div>
+      </div>
+      <div class="proj-row">
+        <div class="pr-id">P-002</div>
+        <div><div class="pr-name">Bioinformatics of Mindfulness</div><div class="pr-tags"><span class="pt">HRV</span><span class="pt">Cortisol</span><span class="pt">Data Analysis</span></div></div>
+        <div class="pr-desc">Data-driven studies on physiological and neurological responses to meditation. We analyze HRV, cortisol, and neural activation patterns to quantify the biological impact of different mindfulness modalities across clinical populations.</div>
+        <div><span class="pr-status on">Active Enrollment</span></div>
+      </div>
+      <div class="proj-row">
+        <div class="pr-id">P-003</div>
+        <div><div class="pr-name">AI Meditation Companion</div><div class="pr-tags"><span class="pt">NLP</span><span class="pt">Adaptive AI</span><span class="pt">Real-time</span></div></div>
+        <div class="pr-desc">Intelligent assistants for personalized meditation guidance. Adaptive AI adjusts session intensity, pacing, and technique from real-time biometric input and longitudinal user patterns — validated against clinical mindfulness benchmarks.</div>
+        <div><span class="pr-status dev">In Development</span></div>
+      </div>
+      <div class="proj-row">
+        <div class="pr-id">P-004</div>
+        <div><div class="pr-name">Medical & Cognitive Research</div><div class="pr-tags"><span class="pt">Clinical Trials</span><span class="pt">Neuroscience</span><span class="pt">Psychology</span></div></div>
+        <div class="pr-desc">Partnering with neuroscience and psychology labs for experimental studies. Spanning clinical trials, longitudinal mindfulness studies, and cognitive enhancement research across multiple partner institutions.</div>
+        <div><span class="pr-status on">Recruiting</span></div>
+      </div>
+      <div class="proj-row">
+        <div class="pr-id">P-005</div>
+        <div><div class="pr-name">Wellness Analytics</div><div class="pr-tags"><span class="pt">Wearables</span><span class="pt">IoT</span><span class="pt">Dashboard</span></div></div>
+        <div class="pr-desc">Integrating wearables and biosensors to optimize stress reduction and cognitive health monitoring. Research-grade dashboards synthesize sleep architecture, activity patterns, and mindfulness metrics into actionable clinical insights.</div>
+        <div><span class="pr-status dev">Beta Testing</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr>
+
+<!-- FIELDS -->
+<section id="fields" class="sec" style="background:var(--surface)">
+  <div class="sec-inner">
+    <div class="reveal">
+      <div class="eyebrow">Fields of Development</div>
+      <h2 class="sec-title">Our Scientific <em>Disciplines</em></h2>
+    </div>
+    <div class="fields-grid reveal" style="transition-delay:0.1s">
+      <div class="field-card">
+        <div class="f-icon">🧬</div>
+        <div class="f-name">Neuroscience & Cognitive Science</div>
+        <p class="f-desc">Brain structure, neural circuits, and cognitive processes underlying meditative states and attention regulation.</p>
+      </div>
+      <div class="field-card">
+        <div class="f-icon">⚙️</div>
+        <div class="f-name">Artificial Intelligence & Machine Learning</div>
+        <p class="f-desc">Adaptive systems that personalize, predict, and optimize mindfulness interventions from live biometric streams.</p>
+      </div>
+      <div class="field-card">
+        <div class="f-icon">💊</div>
+        <div class="f-name">Behavioral Medicine & Psychophysiology</div>
+        <p class="f-desc">Measuring how mental practices produce quantifiable physiological and psychological outcomes in clinical populations.</p>
+      </div>
+      <div class="field-card">
+        <div class="f-icon">📈</div>
+        <div class="f-name">Data Visualization & Bioinformatics</div>
+        <p class="f-desc">Translating high-dimensional biological datasets into interpretable, clinically meaningful visualizations and reports.</p>
+      </div>
+      <div class="field-card">
+        <div class="f-icon">🌿</div>
+        <div class="f-name">Mindfulness & Therapeutic Techniques</div>
+        <p class="f-desc">Evidence-based practices from contemplative traditions, rigorously tested and refined through controlled scientific study.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RESEARCH -->
+<section id="research" class="sec">
+  <div class="sec-inner">
+    <div class="reveal">
+      <div class="eyebrow">Research Analytics</div>
+      <h2 class="sec-title">Measured <em>Outcomes</em></h2>
+    </div>
+    <div class="res-grid reveal" style="transition-delay:0.1s">
+      <div class="res-panel">
+        <div class="rp-h"><div class="rp-t">Neurological Markers</div><div class="rp-badge">N=142 participants</div></div>
+        <div class="rp-b">
+          <div class="prog"><div class="prog-head"><span>Alpha Wave Enhancement</span><span class="prog-pct">78%</span></div><div class="prog-bar"><div class="prog-fill" style="width:78%"></div></div></div>
+          <div class="prog"><div class="prog-head"><span>Theta Band Coherence</span><span class="prog-pct">63%</span></div><div class="prog-bar"><div class="prog-fill" style="width:63%"></div></div></div>
+          <div class="prog"><div class="prog-head"><span>Beta Suppression (relaxation)</span><span class="prog-pct">55%</span></div><div class="prog-bar"><div class="prog-fill" style="width:55%"></div></div></div>
+          <div class="prog"><div class="prog-head"><span>Gamma Synchrony (focus)</span><span class="prog-pct">41%</span></div><div class="prog-bar"><div class="prog-fill" style="width:41%"></div></div></div>
+        </div>
+      </div>
+      <div class="res-panel">
+        <div class="rp-h"><div class="rp-t">Physiological Outcomes</div><div class="rp-badge">8-week protocol</div></div>
+        <div class="rp-b">
+          <div class="prog"><div class="prog-head"><span>HRV Improvement (RMSSD)</span><span class="prog-pct">64%</span></div><div class="prog-bar"><div class="prog-fill" style="width:64%"></div></div></div>
+          <div class="prog"><div class="prog-head"><span>Cortisol Reduction</span><span class="prog-pct">71%</span></div><div class="prog-bar"><div class="prog-fill" style="width:71%"></div></div></div>
+          <div class="prog"><div class="prog-head"><span>GSR Baseline Reduction</span><span class="prog-pct">48%</span></div><div class="prog-bar"><div class="prog-fill" style="width:48%"></div></div></div>
+          <div class="prog"><div class="prog-head"><span>Sleep Quality Score</span><span class="prog-pct">58%</span></div><div class="prog-bar"><div class="prog-fill" style="width:58%"></div></div></div>
+        </div>
+      </div>
+      <div class="res-panel wave-panel">
+        <div class="rp-h"><div class="rp-t">Live EEG Stream · Frontal · Fp1–Fp2</div><div class="rp-badge">8.2 Hz Alpha</div></div>
+        <div class="live-eeg"><canvas id="eegCanvas"></canvas></div>
+        <div class="metrics-row">
+          <div class="m-box"><div class="m-val">4<span class="m-unit">Hz</span></div><div class="m-lbl">Theta Peak</div></div>
+          <div class="m-box"><div class="m-val">8–13<span class="m-unit">Hz</span></div><div class="m-lbl">Alpha Band</div></div>
+          <div class="m-box"><div class="m-val">↓32<span class="m-unit">%</span></div><div class="m-lbl">Cortisol</div></div>
+          <div class="m-box"><div class="m-val">+18<span class="m-unit">%</span></div><div class="m-lbl">Focus Duration</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr>
+
+<!-- JOIN -->
+<section id="join" class="sec" style="background:var(--surface)">
+  <div class="sec-inner">
+    <div class="join-grid">
+      <div class="reveal">
+        <div class="eyebrow">Membership</div>
+        <h2 class="sec-title">Join the <em>Circle</em></h2>
+        <p style="font-size:0.9rem;color:var(--text-2);line-height:1.85;margin-top:1.4rem;">Whether you're a student, clinician, data scientist, or mindfulness practitioner — if you're driven by evidence and curiosity, there's a place for you. Contribute to research, participate in trials, or build AI-enhanced meditation tools.</p>
+        <div class="join-paths">
+          <div class="join-path"><div class="jp-icon">🔬</div><div><div class="jp-name">Research Contributor</div><div class="jp-desc">Participate in or lead clinical studies, data collection, and analysis protocols alongside lab partners.</div></div></div>
+          <div class="join-path"><div class="jp-icon">🧘</div><div><div class="jp-name">Study Participant</div><div class="jp-desc">Enroll in active mindfulness trials with EEG and biometric monitoring and receive personalized feedback reports.</div></div></div>
+          <div class="join-path"><div class="jp-icon">⚙️</div><div><div class="jp-name">AI & Engineering Team</div><div class="jp-desc">Build adaptive AI systems, data pipelines, and wearable integrations for our core research platform.</div></div></div>
+          <div class="join-path"><div class="jp-icon">📚</div><div><div class="jp-name">Workshop Attendee</div><div class="jp-desc">Access scientifically guided meditation workshops, journal clubs, and neuroscience seminars.</div></div></div>
+        </div>
+      </div>
+      <div class="reveal" style="transition-delay:0.1s">
+        <div class="form-panel">
+          <div class="panel-head">
+            <div class="panel-title">Membership Interest Form</div>
+            <div class="panel-live"><div class="live-dot"></div>Open</div>
+          </div>
+          <br>
+          <label class="f-label">Full Name</label>
+          <input class="f-input" type="text" placeholder="Dr. / Mr. / Ms. ..." />
+          <label class="f-label">Institutional Email</label>
+          <input class="f-input" type="email" placeholder="name@university.edu" id="joinEmail" />
+          <label class="f-label">Affiliation</label>
+          <input class="f-input" type="text" placeholder="University / Institution / Independent" />
+          <label class="f-label">Membership Path</label>
+          <select class="f-input">
+            <option>Research Contributor</option>
+            <option>Study Participant</option>
+            <option>AI & Engineering Team</option>
+            <option>Workshop Attendee</option>
+          </select>
+          <button class="f-submit" id="joinBtn">Submit Interest</button>
+          <p class="f-note">Full membership form launching soon. No commercial communications. Data used exclusively for program coordination.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="foot-logo">Medit<span>AI</span> Circle</div>
+    <p class="foot-tag">A scientific community at the intersection of neuroscience, artificial intelligence, and mindfulness research.</p>
+  </div>
+  <div>
+    <div class="foot-col-h">Navigation</div>
+    <ul class="foot-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#projects">Research Projects</a></li>
+      <li><a href="#fields">Disciplines</a></li>
+      <li><a href="#research">Analytics</a></li>
+      <li><a href="#join">Membership</a></li>
+    </ul>
+  </div>
+  <div>
+    <div class="foot-col-h">Contact</div>
+    <ul class="foot-links">
+      <li><a href="#">Research Inquiries</a></li>
+      <li><a href="#">Lab Partnerships</a></li>
+      <li><a href="#">Media & Press</a></li>
+      <li><a href="#">Ethics Board</a></li>
+    </ul>
+  </div>
+</footer>
+<div class="foot-bottom">
+  <span>© 2026 MeditAI Circle · Scientific Meditation Research Program</span>
+  <span>IRB-Compliant · Open Science</span>
+</div>
+
+<script>
+  // CURSOR — fast, direct tracking
+  const curEl = document.getElementById('cur');
+  const ringEl = document.getElementById('ring');
+  let rx = 0, ry = 0;
+  let mx = 0, my = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    // Cursor: instant
+    curEl.style.left = mx + 'px';
+    curEl.style.top = my + 'px';
+  });
+
+  // Ring: fast lerp via rAF
+  function animRing() {
+    rx += (mx - rx) * 0.38;
+    ry += (my - ry) * 0.38;
+    ringEl.style.left = rx + 'px';
+    ringEl.style.top = ry + 'px';
+    requestAnimationFrame(animRing);
+  }
+  animRing();
+
+  // EEG hero rows
+  const chDefs = [
+    { label:'Fp1', color:'#0057b8', freq:10, amp:13 },
+    { label:'Fp2', color:'#0098a6', freq:8,  amp:11 },
+    { label:'C3',  color:'#4a7fbf', freq:12, amp:9  },
+    { label:'C4',  color:'#7a6020', freq:7,  amp:15 },
+  ];
+  const eegRows = document.getElementById('eegRows');
+  chDefs.forEach(ch => {
+    const row = document.createElement('div'); row.className = 'eeg-row';
+    const lbl = document.createElement('div'); lbl.className = 'eeg-lbl'; lbl.textContent = ch.label;
+    const trk = document.createElement('div'); trk.className = 'eeg-track';
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('viewBox','0 0 800 34'); svg.setAttribute('preserveAspectRatio','none');
+    const path = document.createElementNS(svgNS,'path');
+    let d = 'M0 17 ';
+    for (let rep = 0; rep < 2; rep++) {
+      for (let x = (rep ? 1 : 0); x <= 800; x += 3) {
+        const y = 17 - ch.amp * Math.sin((x/800)*ch.freq*Math.PI*2) * (1+0.25*Math.sin(x/70));
+        d += `L${rep*800+x} ${y.toFixed(1)} `;
+      }
+    }
+    path.setAttribute('d',d); path.setAttribute('fill','none');
+    path.setAttribute('stroke',ch.color); path.setAttribute('stroke-width','1.2');
+    svg.appendChild(path); trk.appendChild(svg);
+    const hz = document.createElement('div'); hz.className = 'eeg-hz'; hz.textContent = ch.freq+' Hz';
+    row.appendChild(lbl); row.appendChild(trk); row.appendChild(hz);
+    eegRows.appendChild(row);
+  });
+
+  // Live EEG canvas
+  const canvas = document.getElementById('eegCanvas');
+  const ctx = canvas.getContext('2d');
+  function resizeC() { canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight; }
+  resizeC(); window.addEventListener('resize', resizeC);
+  let t = 0;
+  const waves = [
+    { color:'#0098a6', freq:0.018, amp:18, off:0 },
+    { color:'#0057b8', freq:0.025, amp:11, off:1.5 },
+    { color:'rgba(74,127,191,0.38)', freq:0.011, amp:7, off:3 },
+  ];
+  function drawEEG() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle='#0f1a2e'; ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.strokeStyle='rgba(255,255,255,0.035)'; ctx.lineWidth=1;
+    for (let x=0;x<canvas.width;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,canvas.height);ctx.stroke();}
+    waves.forEach(w=>{
+      ctx.beginPath(); ctx.strokeStyle=w.color; ctx.lineWidth=1.4;
+      for(let x=0;x<canvas.width;x++){
+        const y=canvas.height/2+w.amp*Math.sin(x*w.freq+t+w.off)+w.amp*0.35*Math.sin(x*w.freq*2.2+t*1.25);
+        x===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+      }
+      ctx.stroke();
+    });
+    t+=0.038; requestAnimationFrame(drawEEG);
+  }
+  drawEEG();
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('revealed');io.unobserve(e.target);}});
+  },{threshold:0.07});
+  reveals.forEach(r=>io.observe(r));
+
+  // Join form
+  document.getElementById('joinBtn').addEventListener('click',()=>{
+    const em = document.getElementById('joinEmail');
+    if(em.value&&em.value.includes('@')){
+      em.style.borderColor='var(--green)';
+      const btn=document.getElementById('joinBtn');
+      btn.textContent='✓ Interest Recorded'; btn.style.background='var(--green)';
+    } else {
+      em.style.borderColor='var(--red)';
+      setTimeout(()=>em.style.borderColor='',1500);
+    }
+  });
+</script>
+</body>
+</html>
